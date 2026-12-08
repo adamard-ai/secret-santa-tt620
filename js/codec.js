@@ -1,0 +1,133 @@
+/*
+ * Packs a wish tag into a short, URL-safe string (and back).
+ *
+ * Layout (version 1):
+ *   [0] version  [1] checksum of everything after it
+ *   [2..5] time in minutes since 1970 (uint32, big-endian)
+ *   [6] color index (255 = none)
+ *   interests bitmask, gifts bitmask   (varint length + bytes, bit i = item i)
+ *   name, wish, avoid, note            (varint length + UTF-8 bytes)
+ * Trailing bytes are ignored, so an extra character added by a chat app does no harm.
+ */
+'use strict';
+
+window.SS_CODEC = (function () {
+  var VERSION = 1;
+  var utf8enc = new TextEncoder();
+  var utf8dec = new TextDecoder('utf-8');
+
+  function pushVarint(out, n) {
+    while (n >= 0x80) {
+      out.push((n & 0x7f) | 0x80);
+      n = n >>> 7;
+    }
+    out.push(n);
+  }
+
+  function readVarint(buf, pos) {
+    var n = 0;
+    var shift = 0;
+    var b;
+    do {
+      if (pos.i >= buf.length || shift > 21) throw new Error('varint');
+      b = buf[pos.i++];
+      n |= (b & 0x7f) << shift;
+      shift += 7;
+    } while (b & 0x80);
+    return n;
+  }
+
+  function bitsFrom(ids) {
+    if (!ids.length) return [];
+    var max = Math.max.apply(null, ids);
+    var bytes = new Array((max >> 3) + 1).fill(0);
+    ids.forEach(function (id) { bytes[id >> 3] |= 1 << (id & 7); });
+    return bytes;
+  }
+
+  function idsFrom(bytes) {
+    var ids = [];
+    for (var i = 0; i < bytes.length; i++) {
+      for (var k = 0; k < 8; k++) if (bytes[i] & (1 << k)) ids.push(i * 8 + k);
+    }
+    return ids;
+  }
+
+  function toBase64url(bytes) {
+    var s = '';
+    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function fromBase64url(str) {
+    str = String(str).replace(/[^A-Za-z0-9_-]/g, '').replace(/-/g, '+').replace(/_/g, '/');
+    var rem = str.length % 4;
+    if (rem === 1) str = str.slice(0, -1);
+    else if (rem) str += '===='.slice(rem);
+    var bin = atob(str);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function encode(tag) {
+    var body = [];
+    var minutes = Math.floor((tag.time || Date.now()) / 60000) >>> 0;
+    body.push((minutes >>> 24) & 255, (minutes >>> 16) & 255, (minutes >>> 8) & 255, minutes & 255);
+    body.push(tag.color >= 0 ? tag.color : 255);
+    [tag.interests || [], tag.gifts || []].forEach(function (ids) {
+      var bits = bitsFrom(ids);
+      pushVarint(body, bits.length);
+      bits.forEach(function (b) { body.push(b); });
+    });
+    [tag.name, tag.wish, tag.avoid, tag.note].forEach(function (s) {
+      var b = utf8enc.encode(s || '');
+      pushVarint(body, b.length);
+      for (var i = 0; i < b.length; i++) body.push(b[i]);
+    });
+    var sum = 0;
+    body.forEach(function (b) { sum = (sum + b) & 255; });
+    var out = toBase64url([VERSION, sum].concat(body));
+    // Some chat apps cut "-" or "_" off the end of a link; end on a letter instead.
+    if (!/[A-Za-z0-9]$/.test(out)) out += 'A';
+    return out;
+  }
+
+  function decode(str) {
+    var buf = fromBase64url(str);
+    if (buf.length < 13 || buf[0] !== VERSION) throw new Error('version');
+    var minutes = ((buf[2] << 24) | (buf[3] << 16) | (buf[4] << 8) | buf[5]) >>> 0;
+    var pos = { i: 6 };
+    var color = buf[pos.i++];
+    var lists = [];
+    var strs = [];
+    var k, n;
+    for (k = 0; k < 2; k++) {
+      n = readVarint(buf, pos);
+      if (pos.i + n > buf.length) throw new Error('short');
+      lists.push(idsFrom(buf.subarray(pos.i, pos.i + n)));
+      pos.i += n;
+    }
+    for (k = 0; k < 4; k++) {
+      n = readVarint(buf, pos);
+      if (pos.i + n > buf.length) throw new Error('short');
+      strs.push(utf8dec.decode(buf.subarray(pos.i, pos.i + n)));
+      pos.i += n;
+    }
+    var sum = 0;
+    for (var i = 2; i < pos.i; i++) sum = (sum + buf[i]) & 255;
+    if (sum !== buf[1]) throw new Error('checksum');
+    return {
+      time: minutes * 60000,
+      color: color === 255 ? -1 : color,
+      interests: lists[0],
+      gifts: lists[1],
+      name: strs[0],
+      wish: strs[1],
+      avoid: strs[2],
+      note: strs[3]
+    };
+  }
+
+  return { encode: encode, decode: decode };
+})();

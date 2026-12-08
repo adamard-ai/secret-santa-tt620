@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Գաղտնի Ձմեռ պապ — 12.5 AI</title>
+<meta name="description" content="Լրացրու քո պիտակը Գաղտնի Ձմեռ պապի համար։">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Գաղտնի Ձմեռ պապ">
+<meta property="og:title" content="Գաղտնի Ձմեռ պապ — 12.5 AI">
+<meta property="og:description" content="Լրացրու քո պիտակը Գաղտնի Ձմեռ պապի համար։">
+<meta property="og:url" content="https://davie2009kh.github.io/secret-santa/">
+<meta property="og:image" content="https://davie2009kh.github.io/secret-santa/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1F5C3F">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/sans-armenian.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/serif-armenian.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+
+<!-- ===== Landing ===== -->
+<section id="view-home" class="view" hidden>
+  <div class="scene scene--home">
+    <div class="ribbon" aria-hidden="true"></div>
+    <header class="topbar">
+      <span class="wordmark">Գաղտնի Ձմեռ պապ</span>
+      <span class="classname">12.5 AI</span>
+    </header>
+    <span class="twine" aria-hidden="true"></span>
+    <svg class="bow" viewBox="0 0 120 80" aria-hidden="true"><use href="#bow"></use></svg>
+    <div class="tag-wrap tag-wrap--home">
+      <div class="tag">
+        <span class="tag-hole" aria-hidden="true"></span>
+        <p class="tag-label">Ում՝</p>
+        <p class="pen pen--md">12.5 AI-ի բոլորին</p>
+        <p class="tag-label tag-label--gap">Ումից՝</p>
+        <p class="qmark">?</p>
+        <p class="tag-foot">Բյուջե՝ 5 000–10 000 ֏</p>
+      </div>
+    </div>
+  </div>
+  <div class="sheet">
+    <h1 class="display">Ասա քո Գաղտնի Ձմեռ պապին, թե ինչ ես ուզում</h1>
+    <p class="lead">Նշիր մի քանի հետաքրքրություն ու նվերի գաղափար, գրիր մնացածը քո բառերով, հետո ուղարկիր պիտակդ դասարանի չաթ։</p>
+    <a class="btn btn--primary btn--block" href="#make/1">Ստեղծել պիտակս</a>
+    <p class="note">Պիտակդ կարող ես փոխել միայն դու։ Այն պահվում է քո ուղարկած հղման մեջ։</p>
+  </div>
+</section>
+
+<!-- ===== Step 1: interests ===== -->
+<section id="view-step1" class="view" hidden>
+  <div class="band">
+    <div class="band-row">
+      <a class="iconbtn" href="#" aria-label="Հետ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+      <span class="band-title">Քայլ 1/2՝ հետաքրքրություններ</span>
+    </div>
+    <div class="progress" aria-hidden="true"><span class="on"></span><span></span></div>
+  </div>
+  <div class="sheet sheet--form">
+    <h1 class="display display--sm">Ինչո՞վ ես հետաքրքրվում</h1>
+    <p class="hint">Նշիր մինչև 8 հատ։ Քո Ձմեռ պապը կտեսնի դրանք։</p>
+
+    <label class="field-label" for="f-name">Անունդ</label>
+    <input class="pen-input" id="f-name" type="text" maxlength="20" autocomplete="given-name" placeholder="Անուն">
+    <p class="error" id="err-name" role="alert" hidden>Նախ գրիր անունդ։</p>
+
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <span class="sr-only">Որոնել</span>
+      <input type="search" id="q-interests" placeholder="Որոնել, օրինակ՝ «շախմատ»" autocomplete="off" enterkeyhint="search">
+    </label>
+
+    <div id="list-interests" class="groups"></div>
+    <p class="empty" id="empty-interests" hidden>Ոչինչ չգտնվեց։ Փորձիր ավելի կարճ բառ։</p>
+  </div>
+  <div class="bottombar">
+    <p class="bar-msg" id="full-interests" hidden>Փոխելու համար հանիր մեկը</p>
+    <p class="error error--bar" id="err-interests" role="alert" hidden>Նշիր գոնե մեկ հետաքրքրություն։</p>
+    <div class="bar-row">
+      <p class="counter"><strong id="count-interests">0/8</strong><span>նշված</span></p>
+      <button class="btn btn--primary btn--inline" id="next-1" type="button">Հաջորդը՝ նվերներ</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Step 2: gifts ===== -->
+<section id="view-step2" class="view" hidden>
+  <div class="band">
+    <div class="band-row">
+      <a class="iconbtn" href="#make/1" aria-label="Հետ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+      <span class="band-title">Քայլ 2/2՝ նվերներ</span>
+    </div>
+    <div class="progress" aria-hidden="true"><span class="on"></span><span class="on"></span></div>
+  </div>
+  <div class="sheet sheet--form">
+    <h1 class="display display--sm">Ի՞նչ կուզեիր ստանալ</h1>
+    <p class="hint">Նշիր մինչև 6 հատ։ Բյուջեն <strong>5 000–10 000 ֏</strong> է։</p>
+
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <span class="sr-only">Որոնել</span>
+      <input type="search" id="q-gifts" placeholder="Որոնել, օրինակ՝ «շոկոլադ»" autocomplete="off" enterkeyhint="search">
+    </label>
+
+    <div id="list-gifts" class="groups"></div>
+    <p class="empty" id="empty-gifts" hidden>Ոչինչ չգտնվեց։ Փորձիր ավելի կարճ բառ։</p>
+    <button class="btn btn--ghost btn--block" id="more-gifts" type="button">Էլի գաղափարներ</button>
+    <p class="bar-msg bar-msg--inline" id="full-gifts" hidden>Փոխելու համար հանիր մեկը</p>
+
+    <h2 class="display display--xs section-title">Քո բառերով</h2>
+    <p class="hint">Այս մասը գրում ես ինքդ։ Կարող ես նաև խանութների հղումներ ավելացնել։</p>
+
+    <div class="field-head"><label class="field-label" for="f-wish">Ամենաշատն ուզում եմ</label><span class="count" id="c-wish">0/60</span></div>
+    <input class="pen-input pen-input--sm" id="f-wish" type="text" maxlength="60" placeholder="Փոքրիկ կակտուս սեղանիս համար">
+
+    <div class="field-head"><label class="field-label" for="f-avoid">Միայն թե ոչ</label><span class="count" id="c-avoid">0/40</span></div>
+    <input class="pen-input pen-input--sm" id="f-avoid" type="text" maxlength="40" placeholder="Օծանելիք, կծու բաներ">
+
+    <div class="field-head"><label class="field-label" for="f-note">Ազատ գրառում</label><span class="count" id="c-note">0/300</span></div>
+    <textarea class="pen-area" id="f-note" maxlength="300" rows="4" placeholder="Չափսեր, խանութների հղումներ, ինչ ուզես…"></textarea>
+
+    <p class="field-label field-label--color" id="color-label">Սիրելի գույնդ՝ <span class="color-name" id="color-name">ընտրված չէ</span></p>
+    <div class="swatches" id="swatches" role="group" aria-labelledby="color-label"></div>
+
+    <p class="summary" id="summary"></p>
+    <p class="error" id="err-gifts" role="alert" hidden>Նշիր գոնե մեկ նվեր։</p>
+    <button class="btn btn--primary btn--block" id="make-tag" type="button">Ստեղծել պիտակը</button>
+  </div>
+</section>
+
+<!-- ===== Ready: share the link ===== -->
+<section id="view-ready" class="view" hidden>
+  <div class="scene scene--ready">
+    <div class="ribbon" aria-hidden="true"></div>
+    <a class="topbar-link" href="#make/2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Խմբագրել</a>
+    <span class="twine" aria-hidden="true"></span>
+    <svg class="bow" viewBox="0 0 120 80" aria-hidden="true"><use href="#bow"></use></svg>
+    <div class="tag-wrap tag-wrap--ready">
+      <div class="tag">
+        <span class="tag-hole" aria-hidden="true"></span>
+        <p class="tag-line"><span class="tag-label">Ում՝</span><span class="pen pen--lg" id="ready-name"></span></p>
+        <p class="tag-line"><span class="tag-label">Ումից՝</span><span class="qmark qmark--sm">?</span></p>
+        <p class="tag-foot tag-foot--sm" id="ready-summary"></p>
+      </div>
+    </div>
+  </div>
+  <div class="sheet">
+    <div id="ready-ok">
+      <h1 class="display">Պիտակդ պատրաստ է</h1>
+      <p class="lead">Ուղարկիր հղումը դասարանի չաթ քո հաշվից․ այդպես բոլորը կիմանան, որ այն իսկապես քոնն է։</p>
+      <div class="linkbox">
+        <input id="link" type="text" readonly aria-label="Քո հղումը">
+        <button class="btn btn--primary btn--small" id="copy" type="button">Պատճենել</button>
+      </div>
+      <p class="field-label">Կամ ուղարկիր՝</p>
+      <div class="share3">
+        <a class="btn btn--outline" id="share-tg" href="#" target="_blank" rel="noopener noreferrer">Telegram</a>
+        <a class="btn btn--outline" id="share-wa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <button class="btn btn--outline" id="share-qr" type="button">QR կոդ</button>
+      </div>
+      <a class="textlink" id="preview-link" href="#">Տես, թե ինչ կտեսնի Ձմեռ պապդ</a>
+      <p class="note">Միտքդ փոխե՞լ ես։ Խմբագրիր պիտակը և ուղարկիր նոր հղումը։ Հաշվի է առնվում վերջինը։</p>
+    </div>
+    <div id="ready-none" hidden>
+      <h1 class="display">Դեռ պիտակ չունես</h1>
+      <p class="lead">Նախ ստեղծիր այն։</p>
+      <a class="btn btn--primary btn--block" href="#make/1">Ստեղծել պիտակս</a>
+    </div>
+  </div>
+  <dialog id="qr-dialog" aria-labelledby="qr-caption">
+    <div id="qr-box"></div>
+    <p id="qr-caption">Սկանավորիր՝ պիտակը բացելու համար</p>
+    <button class="btn btn--outline btn--block" id="qr-close" type="button">Փակել</button>
+  </dialog>
+</section>
+
+<!-- ===== The tag your Santa sees ===== -->
+<section id="view-tag" class="view view--paper" hidden>
+  <div class="scene scene--tag">
+    <div class="ribbon" aria-hidden="true"></div>
+    <header class="topbar">
+      <span class="wordmark">Գաղտնի Ձմեռ պապ</span>
+      <span class="classname">12.5 AI</span>
+    </header>
+    <span class="twine" aria-hidden="true"></span>
+    <svg class="bow" viewBox="0 0 120 80" aria-hidden="true"><use href="#bow"></use></svg>
+    <article class="tag-wrap tag-wrap--big">
+      <div class="tag tag--big">
+        <span class="tag-hole" aria-hidden="true"></span>
+        <h1 class="tag-line"><span class="tag-label">Ում՝</span><span class="pen pen--xl" id="t-name"></span></h1>
+        <p class="tag-line"><span class="tag-label">Ումից՝</span><span class="from-you">քեզնից</span></p>
+        <p class="tag-meta" id="t-time"></p>
+        <div class="tag-body">
+          <div id="t-interests-block"><h2 class="tag-h">Ինձ հետաքրքրում է</h2><p class="tag-prose" id="t-interests"></p></div>
+          <div id="t-gifts-block"><h2 class="tag-h">Կուզեի</h2><ul class="ticklist" id="t-gifts"></ul></div>
+          <div id="t-wish-block"><h2 class="tag-h">Ամենաշատն ուզում եմ</h2><p class="pen pen--md" id="t-wish"></p></div>
+          <div id="t-avoid-block"><h2 class="tag-h">Միայն թե ոչ</h2><p class="pen pen--md" id="t-avoid"></p></div>
+          <div id="t-note-block"><h2 class="tag-h">Ազատ գրառում</h2><p class="pen pen--sm note-text" id="t-note"></p></div>
+          <p class="tag-kv" id="t-color-row"><span class="tag-k">Սիրելի գույնս՝</span><span class="ribbon-chip" id="t-color-chip" aria-hidden="true"></span><span id="t-color"></span></p>
+          <p class="tag-kv"><span class="tag-k">Բյուջե՝</span><span>5 000–10 000 ֏</span></p>
+          <p class="tag-foot tag-foot--sm" id="t-foot"></p>
+        </div>
+      </div>
+    </article>
+  </div>
+  <div class="tag-actions">
+    <a class="btn btn--paper" href="#">Ստեղծել քո պիտակը</a>
+    <a class="btn btn--paper-ghost" id="t-edit" href="#make/1" hidden>Խմբագրել պիտակս</a>
+  </div>
+</section>
+
+<!-- ===== Broken link ===== -->
+<section id="view-broken" class="view" hidden>
+  <div class="band">
+    <header class="topbar topbar--band">
+      <span class="wordmark">Գաղտնի Ձմեռ պապ</span>
+      <span class="classname">12.5 AI</span>
+    </header>
+  </div>
+  <div class="sheet">
+    <h1 class="display">Այս հղումը կարծես վնասված է</h1>
+    <p class="lead">Խնդրիր դասընկերոջդ նորից ուղարկել այն։</p>
+    <a class="btn btn--primary btn--block" href="#">Գնալ սկիզբ</a>
+  </div>
+</section>
+
+</div>
+
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+<div class="snow" id="snow" aria-hidden="true"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="bow" viewBox="0 0 120 80">
+    <path d="M54 40 L40 74 L50 70 L56 78 L60 42 Z" fill="#B0261F"></path>
+    <path d="M66 40 L80 74 L70 70 L64 78 L60 42 Z" fill="#B0261F"></path>
+    <path d="M60 36 C44 10 8 8 10 30 C12 48 42 46 60 36 Z" fill="#D8342B"></path>
+    <path d="M60 36 C76 10 112 8 110 30 C108 48 78 46 60 36 Z" fill="#D8342B"></path>
+    <path d="M58 35 C44 26 24 22 18 30M62 35 C76 26 96 22 102 30" fill="none" stroke="#B0261F" stroke-width="2" stroke-linecap="round"></path>
+    <rect x="51" y="27" width="18" height="18" rx="5" fill="#C42D25"></rect>
+  </symbol>
+</svg>
+
+<noscript><p class="noscript">Այս կայքի համար անհրաժեշտ է JavaScript։</p></noscript>
+
+<script src="js/qrcode.js" defer></script>
+<script src="js/data.js" defer></script>
+<script src="js/codec.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>
