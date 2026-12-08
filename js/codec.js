@@ -1,18 +1,20 @@
 /*
  * Packs a wish tag into a short, URL-safe string (and back).
  *
- * Layout (version 1):
+ * Layout (version 2):
  *   [0] version  [1] checksum of everything after it
  *   [2..5] time in minutes since 1970 (uint32, big-endian)
  *   [6] color index (255 = none)
  *   interests bitmask, gifts bitmask   (varint length + bytes, bit i = item i)
  *   name, wish, avoid, note            (varint length + UTF-8 bytes)
+ *   avatar                             (4 bytes: 7 parts, 4 bits each; version 2 only)
+ * Version 1 links (no avatar) still open; their avatar comes back as null.
  * Trailing bytes are ignored, so an extra character added by a chat app does no harm.
  */
 'use strict';
 
 window.SS_CODEC = (function () {
-  var VERSION = 1;
+  var VERSION = 2;
   var utf8enc = new TextEncoder();
   var utf8dec = new TextDecoder('utf-8');
 
@@ -85,6 +87,8 @@ window.SS_CODEC = (function () {
       pushVarint(body, b.length);
       for (var i = 0; i < b.length; i++) body.push(b[i]);
     });
+    var av = (tag.avatar || []).concat([0, 0, 0, 0, 0, 0, 0, 0]).slice(0, 8).map(function (v) { return (v >>> 0) & 15; });
+    for (var k = 0; k < 8; k += 2) body.push((av[k] << 4) | av[k + 1]);
     var sum = 0;
     body.forEach(function (b) { sum = (sum + b) & 255; });
     var out = toBase64url([VERSION, sum].concat(body));
@@ -95,7 +99,8 @@ window.SS_CODEC = (function () {
 
   function decode(str) {
     var buf = fromBase64url(str);
-    if (buf.length < 13 || buf[0] !== VERSION) throw new Error('version');
+    var version = buf[0];
+    if (buf.length < 13 || (version !== 1 && version !== 2)) throw new Error('version');
     var minutes = ((buf[2] << 24) | (buf[3] << 16) | (buf[4] << 8) | buf[5]) >>> 0;
     var pos = { i: 6 };
     var color = buf[pos.i++];
@@ -114,6 +119,16 @@ window.SS_CODEC = (function () {
       strs.push(utf8dec.decode(buf.subarray(pos.i, pos.i + n)));
       pos.i += n;
     }
+    var avatar = null;
+    if (version === 2) {
+      if (pos.i + 4 > buf.length) throw new Error('short');
+      avatar = [];
+      for (k = 0; k < 4; k++) {
+        avatar.push(buf[pos.i] >> 4, buf[pos.i] & 15);
+        pos.i++;
+      }
+      avatar.length = 7;
+    }
     var sum = 0;
     for (var i = 2; i < pos.i; i++) sum = (sum + buf[i]) & 255;
     if (sum !== buf[1]) throw new Error('checksum');
@@ -125,7 +140,8 @@ window.SS_CODEC = (function () {
       name: strs[0],
       wish: strs[1],
       avoid: strs[2],
-      note: strs[3]
+      note: strs[3],
+      avatar: avatar
     };
   }
 

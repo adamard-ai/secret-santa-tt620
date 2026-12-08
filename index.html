@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Գաղտնի Ձմեռ պապ — 12.5 AI</title>
 <meta name="description" content="Լրացրու քո պիտակը Գաղտնի Ձմեռ պապի համար։">
@@ -19,7 +19,8 @@
 <meta name="theme-color" content="#1F5C3F">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/sans-armenian.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/serif-armenian.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/hand.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -50,26 +51,54 @@
     <h1 class="display">Ասա քո Գաղտնի Ձմեռ պապին, թե ինչ ես ուզում</h1>
     <p class="lead">Նշիր մի քանի հետաքրքրություն ու նվերի գաղափար, գրիր մնացածը քո բառերով, հետո ուղարկիր պիտակդ դասարանի չաթ։</p>
     <a class="btn btn--primary btn--block" href="#make/1">Ստեղծել պիտակս</a>
+    <a class="btn btn--outline btn--block btn--second" href="#snowman">Տեսնել ձնեմարդուն</a>
     <p class="note">Պիտակդ կարող ես փոխել միայն դու։ Այն պահվում է քո ուղարկած հղման մեջ։</p>
   </div>
 </section>
 
-<!-- ===== Step 1: interests ===== -->
+<!-- ===== Step 1: character ===== -->
 <section id="view-step1" class="view" hidden>
   <div class="band">
     <div class="band-row">
       <a class="iconbtn" href="#" aria-label="Հետ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
-      <span class="band-title">Քայլ 1/2՝ հետաքրքրություններ</span>
+      <span class="band-title">Քայլ 1/3՝ կերպար</span>
     </div>
-    <div class="progress" aria-hidden="true"><span class="on"></span><span></span></div>
+    <div class="progress" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+  </div>
+  <div class="sheet sheet--form">
+    <h1 class="display display--sm">Ստեղծիր քո կերպարը</h1>
+    <p class="hint">Այն կերևա քո պիտակի վրա և դասարանի ձնեմարդու մեջ։</p>
+
+    <div class="me">
+      <div class="me-avatar" id="me-avatar"></div>
+      <div class="me-side">
+        <label class="field-label" for="f-name">Անունդ</label>
+        <input class="pen-input" id="f-name" type="text" maxlength="20" autocomplete="given-name" placeholder="Անուն">
+        <p class="error" id="err-name" role="alert" hidden>Նախ գրիր անունդ։</p>
+        <button class="btn btn--ghost btn--shuffle" id="shuffle" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"></rect><circle cx="8.5" cy="8.5" r="1.4"></circle><circle cx="15.5" cy="15.5" r="1.4"></circle><circle cx="15.5" cy="8.5" r="1.4"></circle><circle cx="8.5" cy="15.5" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle></svg>Պատահական</button>
+      </div>
+    </div>
+
+    <div class="parts" id="parts" role="tablist" aria-label="Կերպար"></div>
+    <div class="options" id="options" role="tabpanel"></div>
+  </div>
+  <div class="bottombar">
+    <button class="btn btn--primary btn--block btn--bar" id="next-1" type="button">Հաջորդը՝ հետաքրքրություններ</button>
+  </div>
+</section>
+
+<!-- ===== Step 2: interests ===== -->
+<section id="view-step2" class="view" hidden>
+  <div class="band">
+    <div class="band-row">
+      <a class="iconbtn" href="#make/1" aria-label="Հետ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+      <span class="band-title">Քայլ 2/3՝ հետաքրքրություններ</span>
+    </div>
+    <div class="progress" aria-hidden="true"><span class="on"></span><span class="on"></span><span></span></div>
   </div>
   <div class="sheet sheet--form">
     <h1 class="display display--sm">Ինչո՞վ ես հետաքրքրվում</h1>
     <p class="hint">Նշիր մինչև 8 հատ։ Քո Ձմեռ պապը կտեսնի դրանք։</p>
-
-    <label class="field-label" for="f-name">Անունդ</label>
-    <input class="pen-input" id="f-name" type="text" maxlength="20" autocomplete="given-name" placeholder="Անուն">
-    <p class="error" id="err-name" role="alert" hidden>Նախ գրիր անունդ։</p>
 
     <label class="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
@@ -85,19 +114,19 @@
     <p class="error error--bar" id="err-interests" role="alert" hidden>Նշիր գոնե մեկ հետաքրքրություն։</p>
     <div class="bar-row">
       <p class="counter"><strong id="count-interests">0/8</strong><span>նշված</span></p>
-      <button class="btn btn--primary btn--inline" id="next-1" type="button">Հաջորդը՝ նվերներ</button>
+      <button class="btn btn--primary btn--inline" id="next-2" type="button">Հաջորդը՝ նվերներ</button>
     </div>
   </div>
 </section>
 
-<!-- ===== Step 2: gifts ===== -->
-<section id="view-step2" class="view" hidden>
+<!-- ===== Step 3: gifts ===== -->
+<section id="view-step3" class="view" hidden>
   <div class="band">
     <div class="band-row">
-      <a class="iconbtn" href="#make/1" aria-label="Հետ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
-      <span class="band-title">Քայլ 2/2՝ նվերներ</span>
+      <a class="iconbtn" href="#make/2" aria-label="Հետ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+      <span class="band-title">Քայլ 3/3՝ նվերներ</span>
     </div>
-    <div class="progress" aria-hidden="true"><span class="on"></span><span class="on"></span></div>
+    <div class="progress" aria-hidden="true"><span class="on"></span><span class="on"></span><span class="on"></span></div>
   </div>
   <div class="sheet sheet--form">
     <h1 class="display display--sm">Ի՞նչ կուզեիր ստանալ</h1>
@@ -139,13 +168,14 @@
 <section id="view-ready" class="view" hidden>
   <div class="scene scene--ready">
     <div class="ribbon" aria-hidden="true"></div>
-    <a class="topbar-link" href="#make/2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Խմբագրել</a>
+    <a class="topbar-link" href="#make/3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Խմբագրել</a>
     <span class="twine" aria-hidden="true"></span>
     <svg class="bow" viewBox="0 0 120 80" aria-hidden="true"><use href="#bow"></use></svg>
     <div class="tag-wrap tag-wrap--ready">
       <div class="tag">
         <span class="tag-hole" aria-hidden="true"></span>
-        <p class="tag-line"><span class="tag-label">Ում՝</span><span class="pen pen--lg" id="ready-name"></span></p>
+        <span class="tag-avatar" id="ready-avatar"></span>
+        <p class="tag-line tag-line--who"><span class="tag-label">Ում՝</span><span class="pen pen--lg" id="ready-name"></span></p>
         <p class="tag-line"><span class="tag-label">Ումից՝</span><span class="qmark qmark--sm">?</span></p>
         <p class="tag-foot tag-foot--sm" id="ready-summary"></p>
       </div>
@@ -166,6 +196,7 @@
         <button class="btn btn--outline" id="share-qr" type="button">QR կոդ</button>
       </div>
       <a class="textlink" id="preview-link" href="#">Տես, թե ինչ կտեսնի Ձմեռ պապդ</a>
+      <a class="textlink" href="#snowman">Տեսնել ձնեմարդուն</a>
       <p class="note">Միտքդ փոխե՞լ ես։ Խմբագրիր պիտակը և ուղարկիր նոր հղումը։ Հաշվի է առնվում վերջինը։</p>
     </div>
     <div id="ready-none" hidden>
@@ -194,7 +225,8 @@
     <article class="tag-wrap tag-wrap--big">
       <div class="tag tag--big">
         <span class="tag-hole" aria-hidden="true"></span>
-        <h1 class="tag-line"><span class="tag-label">Ում՝</span><span class="pen pen--xl" id="t-name"></span></h1>
+        <span class="tag-avatar tag-avatar--big" id="t-avatar"></span>
+        <h1 class="tag-line tag-line--who"><span class="tag-label">Ում՝</span><span class="pen pen--xl" id="t-name"></span></h1>
         <p class="tag-line"><span class="tag-label">Ումից՝</span><span class="from-you">քեզնից</span></p>
         <p class="tag-meta" id="t-time"></p>
         <div class="tag-body">
@@ -213,6 +245,68 @@
   <div class="tag-actions">
     <a class="btn btn--paper" href="#">Ստեղծել քո պիտակը</a>
     <a class="btn btn--paper-ghost" id="t-edit" href="#make/1" hidden>Խմբագրել պիտակս</a>
+    <a class="btn btn--paper-ghost" href="#snowman">Տեսնել ձնեմարդուն</a>
+  </div>
+</section>
+
+<!-- ===== The class snowman ===== -->
+<section id="view-snowman" class="view" hidden>
+  <div class="stage">
+    <div class="stage-top">
+      <a class="iconbtn" href="#" aria-label="Գլխավոր"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+      <span class="wordmark">Գաղտնի Ձմեռ պապ</span>
+    </div>
+    <h1 class="stage-title">Մեր ձնեմարդը</h1>
+    <p class="stage-sub" id="sm-count" aria-live="polite">Բեռնվում է…</p>
+    <p class="stage-hint" id="sm-hint" hidden>Սեղմիր նկարի վրա՝ տվյալ մարդու պիտակը տեսնելու համար</p>
+    <svg class="snowman" id="sm-svg" viewBox="0 0 360 572" role="group" aria-label="Մեր ձնեմարդը"></svg>
+  </div>
+  <div class="sheet sheet--snow">
+    <div id="sm-error" hidden>
+      <p class="lead lead--first">Չհաջողվեց բեռնել։ Ստուգիր ինտերնետդ և նորից փորձիր։</p>
+      <button class="btn btn--outline btn--block" id="sm-retry" type="button">Նորից փորձել</button>
+    </div>
+    <div id="sm-empty" hidden>
+      <p class="lead lead--first">Ձնեմարդը դեռ դատարկ է։ Եղիր առաջինը։</p>
+      <a class="btn btn--primary btn--block" href="#make/1">Ստեղծել պիտակս</a>
+    </div>
+    <div id="sm-people" hidden>
+      <h2 class="display display--xs">Բոլորի պիտակները</h2>
+      <ul class="people" id="sm-list"></ul>
+    </div>
+    <p class="note note--snow">Ձնեմարդու մեջ հայտնվելու համար ուղարկիր հղումդ դասարանի չաթ, և կազմակերպիչը կավելացնի այն։</p>
+    <a class="textlink textlink--small" href="#organizer">Կազմակերպչի էջ</a>
+  </div>
+</section>
+
+<!-- ===== Organizer: turn chat messages into people.txt ===== -->
+<section id="view-organizer" class="view" hidden>
+  <div class="band band--short">
+    <div class="band-row">
+      <a class="iconbtn" href="#snowman" aria-label="Հետ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+      <span class="wordmark">Գաղտնի Ձմեռ պապ</span>
+    </div>
+  </div>
+  <div class="sheet sheet--form">
+    <h1 class="display display--sm">Կազմակերպչի էջ</h1>
+    <p class="hint" id="org-how">Պատճենիր դասարանի չաթից հղումներով հաղորդագրությունները և տեղադրիր այստեղ։</p>
+    <textarea class="org-area" id="org-paste" rows="5" placeholder="Տեղադրիր այստեղ" aria-labelledby="org-how" spellcheck="false"></textarea>
+    <p class="org-status" id="org-status" aria-live="polite"></p>
+    <div id="org-error" hidden>
+      <p class="error">Չհաջողվեց բեռնել։ Ստուգիր ինտերնետդ և նորից փորձիր։</p>
+      <button class="btn btn--outline btn--block" id="org-retry" type="button">Նորից փորձել</button>
+    </div>
+    <div id="org-ready">
+      <ul class="people people--pick" id="org-list"></ul>
+      <p class="note" id="org-dupes" hidden>Նույն անունով մի քանի պիտակ կա․ նշված է ամենանորը։</p>
+      <p class="note">Ձնեմարդում արդեն եղած պիտակները կպահպանվեն։</p>
+
+      <h2 class="display display--xs section-title" id="org-out-title">people.txt-ի նոր պարունակությունը</h2>
+      <textarea class="org-area org-area--out" id="org-out" rows="6" readonly aria-labelledby="org-out-title" spellcheck="false"></textarea>
+      <button class="btn btn--primary btn--block" id="org-copy" type="button">Պատճենել</button>
+      <a class="btn btn--outline btn--block btn--second" id="org-github" href="https://github.com/davie2009kh/secret-santa/edit/main/people.txt" target="_blank" rel="noopener noreferrer">Բացել people.txt-ը GitHub-ում</a>
+      <p class="note">GitHub-ում ջնջիր ֆայլի ամբողջ պարունակությունը, տեղադրիր նորը և սեղմիր «Commit changes»։ Ձնեմարդը կթարմանա մոտ մեկ րոպեում։</p>
+    </div>
   </div>
 </section>
 
@@ -252,6 +346,8 @@
 <script src="js/qrcode.js" defer></script>
 <script src="js/data.js" defer></script>
 <script src="js/codec.js" defer></script>
+<script src="js/avatar.js" defer></script>
+<script src="js/snowman.js" defer></script>
 <script src="js/app.js" defer></script>
 </body>
 </html>
