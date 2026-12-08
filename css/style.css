@@ -441,3 +441,8 @@ dialog::backdrop { background: rgba(6, 26, 17, 0.6); }
   .sheet:last-child, .bottombar { margin-bottom: 48px; }
   .bottombar { border-radius: 0 0 12px 12px; }
 }
+
+/* "Other" with its own text field */
+.group--other { margin-top: 18px; }
+.other-input { margin-top: 6px; }
+.ticklist .pen--sm { line-height: 1.3; }

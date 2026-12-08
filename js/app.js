@@ -55,8 +55,11 @@
       wish: clean(t.wish, D.MAX_WISH),
       avoid: clean(t.avoid, D.MAX_AVOID),
       note: clean(t.note, D.MAX_NOTE, true),
-      interests: validIds(t.interests, D.INTERESTS.length, D.MAX_INTERESTS),
-      gifts: validIds(t.gifts, D.GIFTS.length, D.MAX_GIFTS),
+      interests: validIds(t.interests, D.INTERESTS.length, D.INTERESTS.length),
+      gifts: validIds(t.gifts, D.GIFTS.length, D.GIFTS.length),
+      otherInterest: clean(t.otherInterest, D.MAX_OTHER),
+      otherGift: clean(t.otherGift, D.MAX_OTHER),
+      otherOn: { interests: !!(t.otherOn && t.otherOn.interests), gifts: !!(t.otherOn && t.otherOn.gifts) },
       color: Number.isInteger(t.color) && t.color >= 0 && t.color < D.COLORS.length ? t.color : -1,
       avatar: A.valid(t.avatar)
     };
@@ -153,13 +156,13 @@
   /* ---------- pickers (interests, gifts) ---------- */
   var pickers = {
     interests: {
-      items: D.INTERESTS, groups: D.INTEREST_GROUPS, max: D.MAX_INTERESTS, visibleGroups: D.INTEREST_GROUPS.length,
-      list: 'list-interests', empty: 'empty-interests', query: 'q-interests', full: 'full-interests', error: 'err-interests',
+      items: D.INTERESTS, groups: D.INTEREST_GROUPS, visibleGroups: D.INTEREST_GROUPS.length, other: 'otherInterest',
+      list: 'list-interests', empty: 'empty-interests', query: 'q-interests', error: 'err-interests',
       expanded: {}
     },
     gifts: {
-      items: D.GIFTS, groups: D.GIFT_GROUPS, max: D.MAX_GIFTS, visibleGroups: D.GIFT_GROUPS_VISIBLE,
-      list: 'list-gifts', empty: 'empty-gifts', query: 'q-gifts', full: 'full-gifts', error: 'err-gifts',
+      items: D.GIFTS, groups: D.GIFT_GROUPS, visibleGroups: D.GIFT_GROUPS_VISIBLE, other: 'otherGift',
+      list: 'list-gifts', empty: 'empty-gifts', query: 'q-gifts', error: 'err-gifts',
       expanded: {}
     }
   };
@@ -224,9 +227,53 @@
       root.appendChild(sec);
     });
 
+    root.appendChild(otherBlock(kind));
     $(p.empty).hidden = shown > 0;
     if (kind === 'gifts') $('more-gifts').hidden = !!q || p.visibleGroups >= p.groups.length;
     updateCounts(kind);
+  }
+
+  // "Other": a tick that opens a field to write your own.
+  function otherCount(kind) {
+    return draft.otherOn[kind] && draft[pickers[kind].other].trim() ? 1 : 0;
+  }
+  function otherBlock(kind) {
+    var p = pickers[kind];
+    var on = draft.otherOn[kind];
+    var sec = el('section', 'group group--other');
+    var grid = el('div', 'checks');
+    var b = el('button', 'check check--wide');
+    b.type = 'button';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    var box = el('span', 'box');
+    box.innerHTML = TICK;
+    b.appendChild(box);
+    b.appendChild(el('span', 'label', 'Այլ'));
+    grid.appendChild(b);
+    sec.appendChild(grid);
+    var input = el('input', 'pen-input pen-input--sm other-input');
+    input.type = 'text';
+    input.maxLength = D.MAX_OTHER;
+    input.placeholder = 'Գրիր, թե ինչ';
+    input.setAttribute('aria-label', 'Այլ');
+    input.value = draft[p.other];
+    input.hidden = !on;
+    input.addEventListener('input', function () {
+      draft[p.other] = clean(input.value, D.MAX_OTHER);
+      $(p.error).hidden = true;
+      persist();
+      updateCounts(kind);
+    });
+    b.addEventListener('click', function () {
+      draft.otherOn[kind] = !draft.otherOn[kind];
+      b.setAttribute('aria-pressed', draft.otherOn[kind] ? 'true' : 'false');
+      input.hidden = !draft.otherOn[kind];
+      if (draft.otherOn[kind]) input.focus();
+      persist();
+      updateCounts(kind);
+    });
+    sec.appendChild(input);
+    return sec;
   }
 
   // A single word this long can't fit half a phone screen, so the item gets the full row.
@@ -251,18 +298,8 @@
     var p = pickers[kind];
     var list = draft[kind];
     var i = list.indexOf(id);
-    if (i !== -1) {
-      list.splice(i, 1);
-    } else if (list.length >= p.max) {
-      var msg = $(p.full);
-      msg.hidden = false;
-      msg.classList.remove('shake');
-      void msg.offsetWidth;
-      msg.classList.add('shake');
-      return;
-    } else {
-      list.push(id);
-    }
+    if (i !== -1) list.splice(i, 1);
+    else list.push(id);
     btn.setAttribute('aria-pressed', i === -1 ? 'true' : 'false');
     $(p.error).hidden = true;
     persist();
@@ -272,20 +309,19 @@
   function updateCounts(kind) {
     var p = pickers[kind];
     var chosen = draft[kind];
-    $(p.full).hidden = chosen.length < p.max;
-    Array.prototype.forEach.call($(p.list).querySelectorAll('.group'), function (sec) {
+    Array.prototype.forEach.call($(p.list).querySelectorAll('.group:not(.group--other)'), function (sec) {
       var n = groupIds(p, sec.dataset.key).filter(function (id) { return chosen.indexOf(id) !== -1; }).length;
       sec.querySelector('.group-count').textContent = n ? 'Նշված է ' + n + ' հատ' : '';
     });
     if (kind === 'interests') {
-      $('count-interests').textContent = chosen.length + '/' + p.max;
+      $('count-interests').textContent = chosen.length + otherCount('interests');
     } else {
       updateSummary();
     }
   }
 
   function updateSummary() {
-    $('summary').textContent = 'Նշված է ' + draft.gifts.length + ' նվեր և ' + draft.interests.length + ' հետաքրքրություն';
+    $('summary').textContent = 'Նշված է ' + (draft.gifts.length + otherCount('gifts')) + ' նվեր և ' + (draft.interests.length + otherCount('interests')) + ' հետաքրքրություն';
   }
 
   /* ---------- step 1: character ---------- */
@@ -412,7 +448,7 @@
   function setupStep2() {
     $('q-interests').addEventListener('input', function () { renderPicker('interests'); });
     $('next-2').addEventListener('click', function () {
-      if (!draft.interests.length) {
+      if (!draft.interests.length && !otherCount('interests')) {
         $('err-interests').hidden = false;
         return;
       }
@@ -473,12 +509,12 @@
         location.hash = '#make/1';
         return;
       }
-      if (!draft.interests.length) {
+      if (!draft.interests.length && !otherCount('interests')) {
         pending = 'interests';
         location.hash = '#make/2';
         return;
       }
-      if (!draft.gifts.length) {
+      if (!draft.gifts.length && !otherCount('gifts')) {
         $('err-gifts').hidden = false;
         $('err-gifts').scrollIntoView({ block: 'center' });
         return;
@@ -492,7 +528,9 @@
         avoid: draft.avoid.trim(),
         note: draft.note.trim(),
         color: draft.color,
-        avatar: draft.avatar.slice()
+        avatar: draft.avatar.slice(),
+        otherInterest: otherCount('interests') ? draft.otherInterest.trim() : '',
+        otherGift: otherCount('gifts') ? draft.otherGift.trim() : ''
       };
       var payload = C.encode(tag);
       var btn = $('make-tag');
@@ -532,7 +570,7 @@
 
   /* ---------- ready ---------- */
   function tagSummary(t) {
-    var parts = [t.interests.length + ' հետաքրքրություն', t.gifts.length + ' նվեր'];
+    var parts = [(t.interests.length + (t.otherInterest ? 1 : 0)) + ' հետաքրքրություն', (t.gifts.length + (t.otherGift ? 1 : 0)) + ' նվեր'];
     if (t.note || t.wish || t.avoid) parts.push('գրառում');
     return parts.join(', ');
   }
@@ -570,6 +608,7 @@
       var label = D.INTERESTS[id][1];
       return i === 0 ? label : lowerFirst(label);
     });
+    if (tag.otherInterest.trim()) interests.push(tag.otherInterest.trim());
     $('t-interests').textContent = joinAnd(interests);
     showBlock('t-interests-block', interests.length > 0);
 
@@ -583,7 +622,13 @@
       li.appendChild(document.createTextNode(D.GIFTS[id][1]));
       ul.appendChild(li);
     });
-    showBlock('t-gifts-block', tag.gifts.length > 0);
+    if (tag.otherGift.trim()) {
+      var own = el('li', 'wide');
+      own.innerHTML = '<span class="box">' + TICK + '</span>';
+      own.appendChild(el('span', 'pen pen--sm', tag.otherGift.trim()));
+      ul.appendChild(own);
+    }
+    showBlock('t-gifts-block', tag.gifts.length > 0 || !!tag.otherGift.trim());
 
     $('t-wish').textContent = tag.wish;
     showBlock('t-wish-block', !!tag.wish.trim());

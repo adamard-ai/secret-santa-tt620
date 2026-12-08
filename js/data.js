@@ -9,8 +9,7 @@
 'use strict';
 
 window.SS_DATA = {
-  MAX_INTERESTS: 8,
-  MAX_GIFTS: 6,
+  MAX_OTHER: 60,
   MAX_NAME: 20,
   MAX_WISH: 60,
   MAX_AVOID: 40,
