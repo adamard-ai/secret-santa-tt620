@@ -6,23 +6,20 @@ Live at **https://davie2009kh.github.io/secret-santa/**
 ## How it works
 
 1. Make a character (Kahoot-style avatar), pick interests and gift ideas from the lists, then add a few things in your own words (store links are fine).
-2. The site turns your answers into a link. Post it in the class chat from your own account.
-3. Your Secret Santa opens the link and sees your tag.
+2. Press "Ստեղծել պիտակը". The tag is added to the class snowman automatically; nobody has to post links.
+3. Your Secret Santa finds you on the snowman (`#snowman`) and taps your face to see your tag.
 
-There is no server and no database. The whole tag, avatar included, is packed into the link after `#t=`, so there is nothing anyone could edit on someone else's behalf. The part after `#` never even reaches GitHub. Whoever posts a link from their own account is its owner, and if someone posts a new link, the newest one counts (each tag shows when it was filled in).
+The whole tag, avatar included, is packed into a short code (`#t=…`). The site sends that code to a Google Form, which saves it as a row in a Google Sheet. The sheet is published as CSV and the snowman reads it.
 
-## The snowman
+### Who can change a tag
 
-`#snowman` shows everyone's avatar packed into a snowman (bottom ball first, then the middle, then the head). Tap a face to open that person's tag.
+Each browser makes its own secret key the first time it sends a tag, and signs every tag it sends. The first browser to use a name owns that name: rows with the same name from any other browser are ignored, and that person is asked to add the first letter of their surname. So a tag can only be updated from the phone or computer that made it.
 
-The snowman reads `people.txt`, which holds one tag link per line. Only people with write access to this repo can change it. To add new tags:
+### Organizer
 
-1. Open **https://davie2009kh.github.io/secret-santa/#organizer** (also linked at the bottom of the snowman page).
-2. Copy the class chat messages that contain the links and paste them there. The page finds the tag links and ignores everything else.
-3. Check the list. When the same name appears twice, the newest tag is ticked; untick anything that shouldn't be there.
-4. Press **Պատճենել**, then **Բացել people.txt-ը GitHub-ում**. Replace the whole file with what you copied and press **Commit changes**.
+The responses sheet is "Secret Santa 12.5 AI tags" in the organizer's Google Drive (linked to the form "Secret Santa 12.5 AI tags"). To remove a tag (a troll, a test), delete its row in the sheet. Changes reach the snowman within a few minutes.
 
-GitHub Pages republishes in about a minute. The organizer page keeps what you last copied on that device, so running it again before the update is live loses nobody.
+The form, sheet and CSV addresses are at the top of `js/board.js`.
 
 ## Changing the lists
 

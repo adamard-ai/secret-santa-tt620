@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://docs.google.com https://*.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Գաղտնի Ձմեռ պապ — 12.5 AI</title>
 <meta name="description" content="Լրացրու քո պիտակը Գաղտնի Ձմեռ պապի համար։">
@@ -52,7 +52,7 @@
     <p class="lead">Նշիր մի քանի հետաքրքրություն ու նվերի գաղափար, գրիր մնացածը քո բառերով, հետո ուղարկիր պիտակդ դասարանի չաթ։</p>
     <a class="btn btn--primary btn--block" href="#make/1">Ստեղծել պիտակս</a>
     <a class="btn btn--outline btn--block btn--second" href="#snowman">Տեսնել ձնեմարդուն</a>
-    <p class="note">Պիտակդ կարող ես փոխել միայն դու։ Այն պահվում է քո ուղարկած հղման մեջ։</p>
+    <p class="note">Պիտակդ կարող ես փոխել միայն դու՝ այս սարքից։</p>
   </div>
 </section>
 
@@ -75,6 +75,7 @@
         <label class="field-label" for="f-name">Անունդ</label>
         <input class="pen-input" id="f-name" type="text" maxlength="20" autocomplete="given-name" placeholder="Անուն">
         <p class="error" id="err-name" role="alert" hidden>Նախ գրիր անունդ։</p>
+        <p class="error" id="err-taken" role="alert" hidden>Այս անունով պիտակ արդեն կա։ Ավելացրու ազգանվանդ առաջին տառը, օրինակ՝ «Աննա Մ.»։</p>
         <button class="btn btn--ghost btn--shuffle" id="shuffle" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"></rect><circle cx="8.5" cy="8.5" r="1.4"></circle><circle cx="15.5" cy="15.5" r="1.4"></circle><circle cx="15.5" cy="8.5" r="1.4"></circle><circle cx="8.5" cy="15.5" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle></svg>Պատահական</button>
       </div>
     </div>
@@ -160,6 +161,7 @@
 
     <p class="summary" id="summary"></p>
     <p class="error" id="err-gifts" role="alert" hidden>Նշիր գոնե մեկ նվեր։</p>
+    <p class="error" id="err-send" role="alert" hidden>Չհաջողվեց ուղարկել։ Ստուգիր ինտերնետդ և նորից փորձիր։</p>
     <button class="btn btn--primary btn--block" id="make-tag" type="button">Ստեղծել պիտակը</button>
   </div>
 </section>
@@ -184,20 +186,10 @@
   <div class="sheet">
     <div id="ready-ok">
       <h1 class="display">Պիտակդ պատրաստ է</h1>
-      <p class="lead">Ուղարկիր հղումը դասարանի չաթ քո հաշվից․ այդպես բոլորը կիմանան, որ այն իսկապես քոնն է։</p>
-      <div class="linkbox">
-        <input id="link" type="text" readonly aria-label="Քո հղումը">
-        <button class="btn btn--primary btn--small" id="copy" type="button">Պատճենել</button>
-      </div>
-      <p class="field-label">Կամ ուղարկիր՝</p>
-      <div class="share3">
-        <a class="btn btn--outline" id="share-tg" href="#" target="_blank" rel="noopener noreferrer">Telegram</a>
-        <a class="btn btn--outline" id="share-wa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-        <button class="btn btn--outline" id="share-qr" type="button">QR կոդ</button>
-      </div>
+      <p class="lead">Պիտակդ ավելացվեց մեր ձնեմարդուն։ Քո Գաղտնի Ձմեռ պապը այն կտեսնի այնտեղ։</p>
+      <a class="btn btn--primary btn--block" href="#snowman">Տեսնել ձնեմարդուն</a>
       <a class="textlink" id="preview-link" href="#">Տես, թե ինչ կտեսնի Ձմեռ պապդ</a>
-      <a class="textlink" href="#snowman">Տեսնել ձնեմարդուն</a>
-      <p class="note">Միտքդ փոխե՞լ ես։ Խմբագրիր պիտակը և ուղարկիր նոր հղումը։ Հաշվի է առնվում վերջինը։</p>
+      <p class="note">Միտքդ փոխե՞լ ես։ Խմբագրիր պիտակդ այս սարքից, և ձնեմարդը կթարմանա։</p>
     </div>
     <div id="ready-none" hidden>
       <h1 class="display">Դեռ պիտակ չունես</h1>
@@ -205,11 +197,6 @@
       <a class="btn btn--primary btn--block" href="#make/1">Ստեղծել պիտակս</a>
     </div>
   </div>
-  <dialog id="qr-dialog" aria-labelledby="qr-caption">
-    <div id="qr-box"></div>
-    <p id="qr-caption">Սկանավորիր՝ պիտակը բացելու համար</p>
-    <button class="btn btn--outline btn--block" id="qr-close" type="button">Փակել</button>
-  </dialog>
 </section>
 
 <!-- ===== The tag your Santa sees ===== -->
@@ -262,6 +249,10 @@
     <svg class="snowman" id="sm-svg" viewBox="0 0 360 572" role="group" aria-label="Մեր ձնեմարդը"></svg>
   </div>
   <div class="sheet sheet--snow">
+    <div id="sm-taken" hidden>
+      <p class="error error--first">Այս անունով պիտակ արդեն կա։ Ավելացրու ազգանվանդ առաջին տառը, օրինակ՝ «Աննա Մ.»։</p>
+      <a class="btn btn--primary btn--block" href="#make/1">Խմբագրել պիտակս</a>
+    </div>
     <div id="sm-error" hidden>
       <p class="lead lead--first">Չհաջողվեց բեռնել։ Ստուգիր ինտերնետդ և նորից փորձիր։</p>
       <button class="btn btn--outline btn--block" id="sm-retry" type="button">Նորից փորձել</button>
@@ -274,39 +265,7 @@
       <h2 class="display display--xs">Բոլորի պիտակները</h2>
       <ul class="people" id="sm-list"></ul>
     </div>
-    <p class="note note--snow">Ձնեմարդու մեջ հայտնվելու համար ուղարկիր հղումդ դասարանի չաթ, և կազմակերպիչը կավելացնի այն։</p>
-    <a class="textlink textlink--small" href="#organizer">Կազմակերպչի էջ</a>
-  </div>
-</section>
-
-<!-- ===== Organizer: turn chat messages into people.txt ===== -->
-<section id="view-organizer" class="view" hidden>
-  <div class="band band--short">
-    <div class="band-row">
-      <a class="iconbtn" href="#snowman" aria-label="Հետ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
-      <span class="wordmark">Գաղտնի Ձմեռ պապ</span>
-    </div>
-  </div>
-  <div class="sheet sheet--form">
-    <h1 class="display display--sm">Կազմակերպչի էջ</h1>
-    <p class="hint" id="org-how">Պատճենիր դասարանի չաթից հղումներով հաղորդագրությունները և տեղադրիր այստեղ։</p>
-    <textarea class="org-area" id="org-paste" rows="5" placeholder="Տեղադրիր այստեղ" aria-labelledby="org-how" spellcheck="false"></textarea>
-    <p class="org-status" id="org-status" aria-live="polite"></p>
-    <div id="org-error" hidden>
-      <p class="error">Չհաջողվեց բեռնել։ Ստուգիր ինտերնետդ և նորից փորձիր։</p>
-      <button class="btn btn--outline btn--block" id="org-retry" type="button">Նորից փորձել</button>
-    </div>
-    <div id="org-ready">
-      <ul class="people people--pick" id="org-list"></ul>
-      <p class="note" id="org-dupes" hidden>Նույն անունով մի քանի պիտակ կա․ նշված է ամենանորը։</p>
-      <p class="note">Ձնեմարդում արդեն եղած պիտակները կպահպանվեն։</p>
-
-      <h2 class="display display--xs section-title" id="org-out-title">people.txt-ի նոր պարունակությունը</h2>
-      <textarea class="org-area org-area--out" id="org-out" rows="6" readonly aria-labelledby="org-out-title" spellcheck="false"></textarea>
-      <button class="btn btn--primary btn--block" id="org-copy" type="button">Պատճենել</button>
-      <a class="btn btn--outline btn--block btn--second" id="org-github" href="https://github.com/davie2009kh/secret-santa/edit/main/people.txt" target="_blank" rel="noopener noreferrer">Բացել people.txt-ը GitHub-ում</a>
-      <p class="note">GitHub-ում ջնջիր ֆայլի ամբողջ պարունակությունը, տեղադրիր նորը և սեղմիր «Commit changes»։ Ձնեմարդը կթարմանա մոտ մեկ րոպեում։</p>
-    </div>
+    <p class="note note--snow">Նոր պիտակները ձնեմարդու մեջ կհայտնվեն մի քանի րոպեում։</p>
   </div>
 </section>
 
@@ -343,11 +302,11 @@
 
 <noscript><p class="noscript">Այս կայքի համար անհրաժեշտ է JavaScript։</p></noscript>
 
-<script src="js/qrcode.js" defer></script>
 <script src="js/data.js" defer></script>
 <script src="js/codec.js" defer></script>
 <script src="js/avatar.js" defer></script>
 <script src="js/snowman.js" defer></script>
+<script src="js/board.js" defer></script>
 <script src="js/app.js" defer></script>
 </body>
 </html>

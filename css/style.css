@@ -358,6 +358,8 @@ svg { display: block; }
 .sheet--snow { margin-top: -16px; padding-top: 34px; border-radius: 50% 50% 0 0 / 26px 26px 0 0; z-index: 2; }
 .sheet--snow::before { display: none; }
 .lead--first { margin-top: 0; }
+#sm-taken { margin-bottom: 24px; }
+.error--first { margin-top: 0; }
 .note--snow { margin-top: 20px; }
 .textlink--small { font-size: 14px; color: var(--muted); }
 

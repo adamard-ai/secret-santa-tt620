@@ -5,12 +5,9 @@
   var C = window.SS_CODEC;
   var A = window.SS_AVATAR;
   var S = window.SS_SNOWMAN;
+  var B = window.SS_BOARD;
   var STORE_DRAFT = 'ss-draft-v1';
   var STORE_LAST = 'ss-last-v1';
-  var STORE_ORG = 'ss-org-v1';
-  var PEOPLE_FILE = 'people.txt';
-  var PEOPLE_HEADER = '# Snowman list: one tag link per line.\n# Update it from the organizer page of the site (#organizer).\n\n';
-  var SHARE_TEXT = 'Ահա իմ Գաղտնի Ձմեռ պապի պիտակը՝';
   var MONTHS = ['հունվարի', 'փետրվարի', 'մարտի', 'ապրիլի', 'մայիսի', 'հունիսի', 'հուլիսի', 'օգոստոսի', 'սեպտեմբերի', 'հոկտեմբերի', 'նոյեմբերի', 'դեկտեմբերի'];
   var TICK = '<svg class="tick" viewBox="0 0 28 26" aria-hidden="true"><path d="M3 14 C6 16 8 19 10 21 C14 13 19 7 26 2"></path></svg>';
   var CHEVRON = '<svg class="person-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>';
@@ -337,8 +334,8 @@
     row.scrollLeft = Math.max(0, tab.offsetLeft - row.offsetLeft - row.clientWidth / 2 + tab.offsetWidth / 2);
   }
 
-  function showNameError() {
-    $('err-name').hidden = false;
+  function showNameError(id) {
+    $(id || 'err-name').hidden = false;
     $('f-name').focus();
   }
 
@@ -374,6 +371,7 @@
     name.addEventListener('input', function () {
       draft.name = clean(name.value, D.MAX_NAME);
       $('err-name').hidden = true;
+      $('err-taken').hidden = true;
       persist();
     });
 
@@ -401,11 +399,12 @@
     }
     $('f-name').value = draft.name;
     $('err-name').hidden = true;
+    $('err-taken').hidden = true;
     renderMe();
     renderParts();
-    if (pending === 'name') {
+    if (pending === 'name' || pending === 'taken') {
+      showNameError(pending === 'taken' ? 'err-taken' : 'err-name');
       pending = null;
-      showNameError();
     }
   }
 
@@ -495,8 +494,27 @@
         color: draft.color,
         avatar: draft.avatar.slice()
       };
-      save(STORE_LAST, C.encode(tag));
-      location.hash = '#ready';
+      var payload = C.encode(tag);
+      var btn = $('make-tag');
+      btn.disabled = true;
+      btn.textContent = 'Ուղարկվում է…';
+      $('err-send').hidden = true;
+      B.taken(norm(tag.name), decodeEntry).then(function (isTaken) {
+        if (isTaken) {
+          pending = 'taken';
+          location.hash = '#make/1';
+          return;
+        }
+        return B.send(payload).then(function () {
+          save(STORE_LAST, payload);
+          location.hash = '#ready';
+        });
+      }).catch(function () {
+        $('err-send').hidden = false;
+      }).then(function () {
+        btn.disabled = false;
+        btn.textContent = 'Ստեղծել պիտակը';
+      });
     });
   }
   function enterStep3() {
@@ -507,13 +525,12 @@
     $('c-avoid').textContent = Array.from(draft.avoid).length + '/' + D.MAX_AVOID;
     $('c-note').textContent = Array.from(draft.note).length + '/' + D.MAX_NOTE;
     $('err-gifts').hidden = true;
+    $('err-send').hidden = true;
     renderSwatches();
     renderPicker('gifts');
   }
 
   /* ---------- ready ---------- */
-  var currentLink = '';
-  function baseUrl() { return location.href.split('#')[0]; }
   function tagSummary(t) {
     var parts = [t.interests.length + ' հետաքրքրություն', t.gifts.length + ' նվեր'];
     if (t.note || t.wish || t.avoid) parts.push('գրառում');
@@ -529,60 +546,11 @@
     $('ready-none').hidden = !!tag;
     document.querySelector('#view-ready .tag-wrap').hidden = !tag;
     if (!tag) return;
-    currentLink = baseUrl() + '#t=' + payload;
     $('ready-avatar').innerHTML = A.svg(avatarFor(tag, payload));
     $('ready-name').textContent = tag.name;
     fitName($('ready-name'), 34, 22);
     $('ready-summary').textContent = tagSummary(tag);
-    $('link').value = currentLink;
-    $('share-tg').href = 'https://t.me/share/url?url=' + encodeURIComponent(currentLink) + '&text=' + encodeURIComponent(SHARE_TEXT);
-    $('share-wa').href = 'https://wa.me/?text=' + encodeURIComponent(SHARE_TEXT + '\n' + currentLink);
     $('preview-link').href = '#t=' + payload;
-    $('qr-box').textContent = '';
-  }
-  // Copies the value of a text field; the button says so for a moment.
-  function copyFrom(input, btn, message, then) {
-    function done() {
-      btn.textContent = 'Պատճենված է';
-      toast(message);
-      setTimeout(function () { btn.textContent = 'Պատճենել'; }, 1600);
-      if (then) then();
-    }
-    function fallback() {
-      input.focus();
-      input.select();
-      input.setSelectionRange(0, input.value.length);
-      var ok = false;
-      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-      if (ok) done();
-    }
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(input.value).then(done, fallback);
-    } else {
-      fallback();
-    }
-  }
-  function copyLink() { copyFrom($('link'), $('copy'), 'Հղումը պատճենվեց'); }
-  function showQr() {
-    var box = $('qr-box');
-    if (!box.firstChild && typeof window.qrcode === 'function') {
-      var qr = window.qrcode(0, 'L');
-      qr.addData(currentLink);
-      qr.make();
-      box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
-    }
-    var dlg = $('qr-dialog');
-    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
-  }
-  function setupReady() {
-    $('copy').addEventListener('click', copyLink);
-    $('link').addEventListener('focus', function () { this.select(); });
-    $('share-qr').addEventListener('click', showQr);
-    $('qr-close').addEventListener('click', function () {
-      var dlg = $('qr-dialog');
-      if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open');
-    });
-    $('qr-dialog').addEventListener('click', function (e) { if (e.target === this && this.close) this.close(); });
   }
 
   /* ---------- the tag your Santa sees ---------- */
@@ -638,30 +606,21 @@
     $('t-edit').hidden = !mine;
   }
 
-  /* ---------- people.txt: the list behind the snowman ---------- */
-  // Finds every tag link in any text (a chat export, people.txt) and opens it.
-  function entriesFrom(text) {
-    var re = /#t=([A-Za-z0-9_-]{12,})/g;
-    var seen = {};
-    var out = [];
-    var m;
-    while ((m = re.exec(text))) {
-      var payload = m[1];
-      if (seen[payload]) continue;
-      seen[payload] = 1;
-      var tag;
-      try { tag = sanitize(C.decode(payload)); } catch (e) { continue; }
-      if (!tag.name.trim()) continue;
-      out.push({ payload: payload, tag: tag, avatar: avatarFor(tag, payload), key: norm(tag.name) });
-    }
-    return out;
+  /* ---------- the class list (a Google Sheet, see board.js) ---------- */
+  function decodeEntry(payload) {
+    var tag;
+    try { tag = sanitize(C.decode(payload)); } catch (e) { return null; }
+    if (!tag.name.trim()) return null;
+    return { tag: tag, key: norm(tag.name) };
   }
   function fetchPeople() {
-    return fetch(PEOPLE_FILE + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) {
-      if (r.status === 404) return '';
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.text();
-    }).then(entriesFrom);
+    var mine = load(STORE_LAST);
+    return B.list(decodeEntry, typeof mine === 'string' ? mine : null).then(function (res) {
+      $('sm-taken').hidden = !res.mineHidden;
+      return res.entries.map(function (e) {
+        return { payload: e.payload, tag: e.info.tag, avatar: avatarFor(e.info.tag, e.payload) };
+      });
+    });
   }
   function sameList(a, b) {
     return !!a && !!b && a.length === b.length && a.every(function (e, i) { return e.payload === b[i].payload; });
@@ -735,118 +694,8 @@
     $('sm-retry').addEventListener('click', enterSnowman);
   }
 
-  /* ---------- organizer: chat messages → people.txt ---------- */
-  // picks: the organizer's own ticks (payload → true/false); kept: what they last copied,
-  // so a second update before GitHub has published the first one loses nobody.
-  var org = { server: null, picks: {}, kept: [], out: [] };
-
-  function loadOrg() {
-    var m = load(STORE_ORG) || {};
-    org.picks = m.picks && typeof m.picks === 'object' ? m.picks : {};
-    org.kept = Array.isArray(m.kept) ? m.kept.filter(function (x) { return typeof x === 'string'; }) : [];
-  }
-  function saveOrg() { save(STORE_ORG, { picks: org.picks, kept: org.kept }); }
-
-  function renderOrg(focusPayload) {
-    if (!org.server) return;
-    var onServer = {};
-    org.server.forEach(function (e) { onServer[e.payload] = 1; });
-    var all = [];
-    var seen = {};
-    function add(e) {
-      if (seen[e.payload]) return;
-      seen[e.payload] = 1;
-      e.isNew = !onServer[e.payload];
-      all.push(e);
-    }
-    var pasted = entriesFrom($('org-paste').value);
-    org.server.forEach(add);
-    entriesFrom(org.kept.map(function (p) { return '#t=' + p; }).join('\n')).forEach(add);
-    pasted.forEach(add);
-
-    // Same name more than once: the newest is ticked, unless the organizer said otherwise.
-    var groups = {};
-    var dupes = false;
-    all.forEach(function (e) { (groups[e.key] = groups[e.key] || []).push(e); });
-    Object.keys(groups).forEach(function (k) {
-      var g = groups[k].sort(function (a, b) { return b.tag.time - a.tag.time; });
-      if (g.length > 1) dupes = true;
-      g.forEach(function (e, i) { e.picked = Object.prototype.hasOwnProperty.call(org.picks, e.payload) ? !!org.picks[e.payload] : i === 0; });
-    });
-
-    $('org-status').textContent = $('org-paste').value.trim() ? 'Գտնվեց ' + pasted.length + ' պիտակ' : '';
-    $('org-dupes').hidden = !dupes;
-    $('org-ready').hidden = false;
-
-    var ul = $('org-list');
-    ul.textContent = '';
-    all.slice().sort(function (a, b) {
-      return a.tag.name.localeCompare(b.tag.name, 'hy') || b.tag.time - a.tag.time;
-    }).forEach(function (e) {
-      var li = el('li');
-      var b = el('button', 'person');
-      b.type = 'button';
-      b.dataset.payload = e.payload;
-      b.setAttribute('aria-pressed', e.picked ? 'true' : 'false');
-      var box = el('span', 'box');
-      box.innerHTML = TICK;
-      b.appendChild(box);
-      b.insertAdjacentHTML('beforeend', A.svg(e.avatar));
-      var text = el('span', 'person-text');
-      var name = el('span', 'person-name', e.tag.name);
-      if (e.isNew) name.appendChild(el('span', 'badge', 'Նոր'));
-      text.appendChild(name);
-      text.appendChild(el('span', 'person-meta', formatTime(e.tag.time)));
-      b.appendChild(text);
-      b.addEventListener('click', function () {
-        org.picks[e.payload] = !e.picked;
-        saveOrg();
-        renderOrg(e.payload);
-      });
-      li.appendChild(b);
-      ul.appendChild(li);
-    });
-    if (focusPayload) {
-      var again = ul.querySelector('[data-payload="' + focusPayload + '"]');
-      if (again) again.focus();
-    }
-
-    org.out = all.filter(function (e) { return e.picked; }).sort(function (a, b) { return a.tag.time - b.tag.time; })
-      .map(function (e) { return e.payload; });
-    $('org-out').value = PEOPLE_HEADER + org.out.map(function (p) { return baseUrl() + '#t=' + p; }).join('\n') + (org.out.length ? '\n' : '');
-  }
-
-  function enterOrganizer() {
-    loadOrg();
-    org.server = null;
-    $('org-error').hidden = true;
-    $('org-ready').hidden = true;
-    $('org-status').textContent = 'Բեռնվում է…';
-    fetchPeople().then(function (list) {
-      org.server = list;
-      renderOrg();
-    }, function () {
-      $('org-status').textContent = '';
-      $('org-error').hidden = false;
-    });
-  }
-
-  function setupOrganizer() {
-    var host = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname);
-    var repo = location.pathname.split('/')[1];
-    if (host && repo) $('org-github').href = 'https://github.com/' + host[1] + '/' + repo + '/edit/main/' + PEOPLE_FILE;
-    $('org-paste').addEventListener('input', function () { renderOrg(); });
-    $('org-retry').addEventListener('click', enterOrganizer);
-    $('org-copy').addEventListener('click', function () {
-      copyFrom($('org-out'), $('org-copy'), 'Պատճենված է', function () {
-        org.kept = org.out.slice();
-        saveOrg();
-      });
-    });
-  }
-
   /* ---------- router ---------- */
-  var VIEWS = ['home', 'step1', 'step2', 'step3', 'ready', 'tag', 'snowman', 'organizer', 'broken'];
+  var VIEWS = ['home', 'step1', 'step2', 'step3', 'ready', 'tag', 'snowman', 'broken'];
   function show(name) {
     VIEWS.forEach(function (v) { $('view-' + v).hidden = v !== name; });
     window.scrollTo(0, 0);
@@ -864,7 +713,6 @@
     if (h === '#make/3') { show('step3'); return enterStep3(); }
     if (h === '#ready') { show('ready'); return enterReady(); }
     if (h === '#snowman') { show('snowman'); return enterSnowman(); }
-    if (h === '#organizer') { show('organizer'); return enterOrganizer(); }
     show('home');
   }
 
@@ -889,9 +737,7 @@
   setupStep1();
   setupStep2();
   setupStep3();
-  setupReady();
   setupSnowman();
-  setupOrganizer();
   makeSnow();
   window.addEventListener('hashchange', route);
   route();
