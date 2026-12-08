@@ -227,7 +227,7 @@
       root.appendChild(sec);
     });
 
-    root.appendChild(otherBlock(kind));
+    root.insertBefore(otherBlock(kind), root.firstChild);
     $(p.empty).hidden = shown > 0;
     if (kind === 'gifts') $('more-gifts').hidden = !!q || p.visibleGroups >= p.groups.length;
     updateCounts(kind);
@@ -248,14 +248,14 @@
     var box = el('span', 'box');
     box.innerHTML = TICK;
     b.appendChild(box);
-    b.appendChild(el('span', 'label', 'Այլ'));
+    b.appendChild(el('span', 'label', 'Այլ՝ գրիր ինքդ'));
     grid.appendChild(b);
     sec.appendChild(grid);
     var input = el('input', 'pen-input pen-input--sm other-input');
     input.type = 'text';
     input.maxLength = D.MAX_OTHER;
     input.placeholder = 'Գրիր, թե ինչ';
-    input.setAttribute('aria-label', 'Այլ');
+    input.setAttribute('aria-label', 'Այլ՝ գրիր ինքդ');
     input.value = draft[p.other];
     input.hidden = !on;
     input.addEventListener('input', function () {
