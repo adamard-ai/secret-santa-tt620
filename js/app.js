@@ -47,6 +47,38 @@
     });
     return out;
   }
+  // Accepts { key: text } (drafts) or [[key, text]] (links); keys '' come from older links.
+  function cleanOthers(o, kind) {
+    var out = {};
+    var src = o && o[kind];
+    if (!src) return out;
+    var pairs = Array.isArray(src) ? src : Object.keys(src).map(function (k) { return [k, src[k]]; });
+    pairs.forEach(function (pair) {
+      if (!Array.isArray(pair) || typeof pair[0] !== 'string') return;
+      var text = clean(pair[1], D.MAX_OTHER);
+      if (text) out[pair[0].slice(0, 20)] = text;
+    });
+    return out;
+  }
+  function cleanFlags(o, kind) {
+    var out = {};
+    var src = o && o[kind];
+    if (src && typeof src === 'object') Object.keys(src).forEach(function (k) { if (src[k] === true) out[k] = true; });
+    return out;
+  }
+  // The own words that count: ticked and not empty, in the order of the groups.
+  function chosenOthers(kind) {
+    var on = draft.othersOn[kind];
+    var texts = draft.others[kind];
+    return pickers[kind].groups.map(function (g) { return g[0]; }).filter(function (k) {
+      return on[k] && texts[k] && texts[k].trim();
+    }).map(function (k) { return [k, texts[k].trim()]; });
+  }
+  function otherTexts(tag, kind) {
+    var o = tag.others[kind];
+    return Object.keys(o).map(function (k) { return o[k]; });
+  }
+
   function sanitize(t) {
     t = t || {};
     return {
@@ -57,9 +89,9 @@
       note: clean(t.note, D.MAX_NOTE, true),
       interests: validIds(t.interests, D.INTERESTS.length, D.INTERESTS.length),
       gifts: validIds(t.gifts, D.GIFTS.length, D.GIFTS.length),
-      otherInterest: clean(t.otherInterest, D.MAX_OTHER),
-      otherGift: clean(t.otherGift, D.MAX_OTHER),
-      otherOn: { interests: !!(t.otherOn && t.otherOn.interests), gifts: !!(t.otherOn && t.otherOn.gifts) },
+      // Own words written under a group: { interests: { groupKey: text }, gifts: { ... } }
+      others: { interests: cleanOthers(t.others, 'interests'), gifts: cleanOthers(t.others, 'gifts') },
+      othersOn: { interests: cleanFlags(t.othersOn, 'interests'), gifts: cleanFlags(t.othersOn, 'gifts') },
       color: Number.isInteger(t.color) && t.color >= 0 && t.color < D.COLORS.length ? t.color : -1,
       avatar: A.valid(t.avatar)
     };
@@ -156,12 +188,12 @@
   /* ---------- pickers (interests, gifts) ---------- */
   var pickers = {
     interests: {
-      items: D.INTERESTS, groups: D.INTEREST_GROUPS, visibleGroups: D.INTEREST_GROUPS.length, other: 'otherInterest',
+      items: D.INTERESTS, groups: D.INTEREST_GROUPS, visibleGroups: D.INTEREST_GROUPS.length,
       list: 'list-interests', empty: 'empty-interests', query: 'q-interests', error: 'err-interests',
       expanded: {}
     },
     gifts: {
-      items: D.GIFTS, groups: D.GIFT_GROUPS, visibleGroups: D.GIFT_GROUPS_VISIBLE, other: 'otherGift',
+      items: D.GIFTS, groups: D.GIFT_GROUPS, visibleGroups: D.GIFT_GROUPS_VISIBLE,
       list: 'list-gifts', empty: 'empty-gifts', query: 'q-gifts', error: 'err-gifts',
       expanded: {}
     }
@@ -188,7 +220,8 @@
       if (q) {
         visible = ids.filter(function (id) { return norm(p.items[id][1]).indexOf(q) !== -1; });
       } else {
-        var hasChosen = ids.some(function (id) { return chosen.indexOf(id) !== -1; });
+        var hasChosen = ids.some(function (id) { return chosen.indexOf(id) !== -1; }) ||
+          !!(draft.othersOn[kind][key] && draft.others[kind][key]);
         if (gi >= p.visibleGroups && !hasChosen) return;
         if (p.expanded[key]) {
           visible = ids;
@@ -210,6 +243,7 @@
       var grid = el('div', 'checks');
       visible.forEach(function (id) { grid.appendChild(checkButton(kind, id, chosen.indexOf(id) !== -1)); });
       sec.appendChild(grid);
+      if (!q) sec.appendChild(otherBlock(kind, key));
 
       var hiddenCount = ids.length - visible.length;
       if (!q && ids.length > D.SHOW_PER_GROUP && (hiddenCount > 0 || p.expanded[key])) {
@@ -227,21 +261,17 @@
       root.appendChild(sec);
     });
 
-    root.insertBefore(otherBlock(kind), root.firstChild);
     $(p.empty).hidden = shown > 0;
     if (kind === 'gifts') $('more-gifts').hidden = !!q || p.visibleGroups >= p.groups.length;
     updateCounts(kind);
   }
 
-  // "Other": a tick that opens a field to write your own.
-  function otherCount(kind) {
-    return draft.otherOn[kind] && draft[pickers[kind].other].trim() ? 1 : 0;
-  }
-  function otherBlock(kind) {
+  // "Other" under every group: a tick that opens a field to write your own.
+  function otherCount(kind) { return chosenOthers(kind).length; }
+  function otherBlock(kind, key) {
     var p = pickers[kind];
-    var on = draft.otherOn[kind];
-    var sec = el('section', 'group group--other');
-    var grid = el('div', 'checks');
+    var on = !!draft.othersOn[kind][key];
+    var wrap = el('div', 'other');
     var b = el('button', 'check check--wide');
     b.type = 'button';
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -249,31 +279,32 @@
     box.innerHTML = TICK;
     b.appendChild(box);
     b.appendChild(el('span', 'label', 'Այլ՝ գրիր ինքդ'));
-    grid.appendChild(b);
-    sec.appendChild(grid);
+    wrap.appendChild(b);
     var input = el('input', 'pen-input pen-input--sm other-input');
     input.type = 'text';
     input.maxLength = D.MAX_OTHER;
     input.placeholder = 'Գրիր, թե ինչ';
     input.setAttribute('aria-label', 'Այլ՝ գրիր ինքդ');
-    input.value = draft[p.other];
+    input.value = draft.others[kind][key] || '';
     input.hidden = !on;
     input.addEventListener('input', function () {
-      draft[p.other] = clean(input.value, D.MAX_OTHER);
+      draft.others[kind][key] = clean(input.value, D.MAX_OTHER);
       $(p.error).hidden = true;
       persist();
       updateCounts(kind);
     });
     b.addEventListener('click', function () {
-      draft.otherOn[kind] = !draft.otherOn[kind];
-      b.setAttribute('aria-pressed', draft.otherOn[kind] ? 'true' : 'false');
-      input.hidden = !draft.otherOn[kind];
-      if (draft.otherOn[kind]) input.focus();
+      var now = !draft.othersOn[kind][key];
+      if (now) draft.othersOn[kind][key] = true;
+      else delete draft.othersOn[kind][key];
+      b.setAttribute('aria-pressed', now ? 'true' : 'false');
+      input.hidden = !now;
+      if (now) input.focus();
       persist();
       updateCounts(kind);
     });
-    sec.appendChild(input);
-    return sec;
+    wrap.appendChild(input);
+    return wrap;
   }
 
   // A single word this long can't fit half a phone screen, so the item gets the full row.
@@ -309,8 +340,10 @@
   function updateCounts(kind) {
     var p = pickers[kind];
     var chosen = draft[kind];
-    Array.prototype.forEach.call($(p.list).querySelectorAll('.group:not(.group--other)'), function (sec) {
-      var n = groupIds(p, sec.dataset.key).filter(function (id) { return chosen.indexOf(id) !== -1; }).length;
+    var own = {};
+    chosenOthers(kind).forEach(function (pair) { own[pair[0]] = 1; });
+    Array.prototype.forEach.call($(p.list).querySelectorAll('.group'), function (sec) {
+      var n = groupIds(p, sec.dataset.key).filter(function (id) { return chosen.indexOf(id) !== -1; }).length + (own[sec.dataset.key] || 0);
       sec.querySelector('.group-count').textContent = n ? 'Նշված է ' + n + ' հատ' : '';
     });
     if (kind === 'interests') {
@@ -529,8 +562,7 @@
         note: draft.note.trim(),
         color: draft.color,
         avatar: draft.avatar.slice(),
-        otherInterest: otherCount('interests') ? draft.otherInterest.trim() : '',
-        otherGift: otherCount('gifts') ? draft.otherGift.trim() : ''
+        others: { interests: chosenOthers('interests'), gifts: chosenOthers('gifts') }
       };
       var payload = C.encode(tag);
       var btn = $('make-tag');
@@ -570,7 +602,7 @@
 
   /* ---------- ready ---------- */
   function tagSummary(t) {
-    var parts = [(t.interests.length + (t.otherInterest ? 1 : 0)) + ' հետաքրքրություն', (t.gifts.length + (t.otherGift ? 1 : 0)) + ' նվեր'];
+    var parts = [(t.interests.length + otherTexts(t, 'interests').length) + ' հետաքրքրություն', (t.gifts.length + otherTexts(t, 'gifts').length) + ' նվեր'];
     if (t.note || t.wish || t.avoid) parts.push('գրառում');
     return parts.join(', ');
   }
@@ -608,7 +640,7 @@
       var label = D.INTERESTS[id][1];
       return i === 0 ? label : lowerFirst(label);
     });
-    if (tag.otherInterest.trim()) interests.push(tag.otherInterest.trim());
+    interests = interests.concat(otherTexts(tag, 'interests'));
     $('t-interests').textContent = joinAnd(interests);
     showBlock('t-interests-block', interests.length > 0);
 
@@ -622,13 +654,14 @@
       li.appendChild(document.createTextNode(D.GIFTS[id][1]));
       ul.appendChild(li);
     });
-    if (tag.otherGift.trim()) {
+    var ownGifts = otherTexts(tag, 'gifts');
+    ownGifts.forEach(function (text) {
       var own = el('li', 'wide');
       own.innerHTML = '<span class="box">' + TICK + '</span>';
-      own.appendChild(el('span', 'pen pen--sm', tag.otherGift.trim()));
+      own.appendChild(el('span', 'pen pen--sm', text));
       ul.appendChild(own);
-    }
-    showBlock('t-gifts-block', tag.gifts.length > 0 || !!tag.otherGift.trim());
+    });
+    showBlock('t-gifts-block', tag.gifts.length > 0 || ownGifts.length > 0);
 
     $('t-wish').textContent = tag.wish;
     showBlock('t-wish-block', !!tag.wish.trim());

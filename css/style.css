@@ -444,6 +444,6 @@ dialog::backdrop { background: rgba(6, 26, 17, 0.6); }
 }
 
 /* "Other" with its own text field */
-.group--other { margin-top: 14px; padding-bottom: 14px; border-bottom: 1.5px solid var(--line-soft); }
-.other-input { margin-top: 6px; }
+.other { margin-top: 4px; }
+.other-input { margin-top: 2px; }
 .ticklist .pen--sm { line-height: 1.3; }

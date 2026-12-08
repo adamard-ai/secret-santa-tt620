@@ -26,7 +26,7 @@ The form, sheet and CSV addresses are at the top of `js/board.js`.
 Everything is in `js/data.js` (interests, gifts, colors) and `js/avatar.js` (avatar parts).
 
 - **Only add new items at the end** of `INTERESTS`, `GIFTS`, `COLORS` or any avatar list. Links store positions in these lists, so deleting, reordering or renaming an item makes old links show the wrong thing. Each avatar list can hold at most 16 items.
-- Groups (`INTEREST_GROUPS`, `GIFT_GROUPS`) can be renamed or reordered freely.
+- Groups (`INTEREST_GROUPS`, `GIFT_GROUPS`) can be renamed or reordered freely, but keep their keys (`games`, `music`, …): links store them for the "Այլ՝ գրիր ինքդ" texts.
 
 The class name (12.5 AI) and the budget (5 000–10 000 ֏) are written in `index.html`.
 
