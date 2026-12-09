@@ -28,7 +28,7 @@ Everything is in `js/data.js` (interests, gifts, colors) and `js/avatar.js` (ava
 - **Only add new items at the end** of `INTERESTS`, `GIFTS`, `COLORS` or any avatar list. Links store positions in these lists, so deleting, reordering or renaming an item makes old links show the wrong thing. Each avatar list can hold at most 16 items.
 - Groups (`INTEREST_GROUPS`, `GIFT_GROUPS`) can be renamed or reordered freely, but keep their keys (`games`, `music`, …): links store them for the "Այլ՝ գրիր ինքդ" texts.
 
-The class name (TT620) and the budget (5 000–10 000 ֏) are written in `index.html`.
+The class name (TT620) and the budget (4 000–5 000 ֏) are written in `index.html`.
 
 ## Run it locally
 
