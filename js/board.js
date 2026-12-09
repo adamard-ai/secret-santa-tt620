@@ -11,9 +11,9 @@
 
 window.SS_BOARD = (function () {
   var CONFIG = {
-    formUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSchYJWru4vHotA-VuoSanw1ZOJHGhY0B7E8X566y7KBBMKFCQ/formResponse',
-    entry: '2142875552',
-    csvUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRLexEoPcgWPvuIIbg2go6sSX8bd4TiGBukeBIgAwMB_0Jxz_hl-DzNoIfyd1SHBaiY3NMf1_ddr4Eh/pub?output=csv'
+    formUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSeZ2iU1qBB1Ig5li9YkJ1x5W1UvvYwWWoaww0cG_QNO4A4MKw/formResponse',
+    entry: '364350970',
+    csvUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ8gehAR1mZQ6SdcbaFhd2khVdSjltgI-UqwghG19jRA-ea7cdfli6227MRj-_V-Yjy9K2qfg3oi9Ta/pub?output=csv'
   };
   var STORE_KEY = 'ss-key-v1';
   var EC = { name: 'ECDSA', namedCurve: 'P-256' };
