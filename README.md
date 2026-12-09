@@ -1,7 +1,7 @@
-# Գաղտնի Ձմեռ պապ — 12.5 AI
+# Գաղտնի Ձմեռ պապ — TT620
 
 Wish tags for our class Secret Santa.
-Live at **https://davie2009kh.github.io/secret-santa/**
+Live at **https://adamard-ai.github.io/secret-santa-tt620/**
 
 ## How it works
 
@@ -17,7 +17,7 @@ Each browser makes its own secret key the first time it sends a tag, and signs e
 
 ### Organizer
 
-The responses sheet is "Secret Santa 12.5 AI tags" in the organizer's Google Drive (linked to the form "Secret Santa 12.5 AI tags"). To remove a tag (a troll, a test), delete its row in the sheet. Changes reach the snowman within a few minutes.
+The responses sheet is "Secret Santa TT620 tags" in the organizer's Google Drive (linked to the form "Secret Santa TT620 tags"). To remove a tag (a troll, a test), delete its row in the sheet. Changes reach the snowman within a few minutes.
 
 The form, sheet and CSV addresses are at the top of `js/board.js`.
 
@@ -28,7 +28,7 @@ Everything is in `js/data.js` (interests, gifts, colors) and `js/avatar.js` (ava
 - **Only add new items at the end** of `INTERESTS`, `GIFTS`, `COLORS` or any avatar list. Links store positions in these lists, so deleting, reordering or renaming an item makes old links show the wrong thing. Each avatar list can hold at most 16 items.
 - Groups (`INTEREST_GROUPS`, `GIFT_GROUPS`) can be renamed or reordered freely, but keep their keys (`games`, `music`, …): links store them for the "Այլ՝ գրիր ինքդ" texts.
 
-The class name (12.5 AI) and the budget (5 000–10 000 ֏) are written in `index.html`.
+The class name (TT620) and the budget (5 000–10 000 ֏) are written in `index.html`.
 
 ## Run it locally
 
